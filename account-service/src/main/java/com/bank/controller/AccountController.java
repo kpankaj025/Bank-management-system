@@ -27,6 +27,7 @@ import com.bank.dto.AccountDto;
 import com.bank.dto.RegistrationDto;
 import com.bank.entity.enums.AccountType;
 import com.bank.service.AccountService;
+import com.bank.service.impl.OtpService;
 
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
@@ -36,9 +37,11 @@ import jakarta.validation.Valid;
 public class AccountController {
 
     private final AccountService accountService;
+    private final OtpService otpService;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService, OtpService otpService) {
         this.accountService = accountService;
+        this.otpService = otpService;
     }
 
     @PostMapping("/register")
@@ -50,6 +53,15 @@ public class AccountController {
 
         RegistrationDto registeredAccount = accountService.registerAccount(registrationDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(registeredAccount);
+    }
+
+    @PostMapping("/verifyOtp/{email}/{otp}")
+    public ResponseEntity<String> verifyOtp(@PathVariable String email, @PathVariable String otp) {
+
+        otpService.validateOtp(email, otp);
+
+        return new ResponseEntity<>("verified", HttpStatus.ACCEPTED);
+
     }
 
     @PostMapping("/upload-profile/{id}")

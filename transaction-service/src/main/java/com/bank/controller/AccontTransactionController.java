@@ -1,5 +1,9 @@
 package com.bank.controller;
 
+import java.util.UUID;
+
+import javax.management.RuntimeErrorException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -48,6 +52,11 @@ public class AccontTransactionController {
             @PathVariable String accountId,
             @PathVariable Double amount) {
 
+        AccountTransactionDto accountTransactionDto = accountTransactionService.getBalanceByAccountId(accountId);
+        if (amount > accountTransactionDto.getBalance()) {
+            throw new RuntimeException("Insufficient Balance");
+        }
+
         AccountTransactionDto updatedTransaction = accountTransactionService.withdrawmoney(accountId, amount);
 
         if (updatedTransaction == null) {
@@ -62,6 +71,10 @@ public class AccontTransactionController {
     public ResponseEntity<AccountTransactionDto> depositMoney(
             @PathVariable String accountId,
             @PathVariable Double amount) {
+
+        if (amount <= 0) {
+            throw new RuntimeException("Invalid");
+        }
 
         AccountTransactionDto updatedTransaction = accountTransactionService.depositmoney(accountId, amount);
 

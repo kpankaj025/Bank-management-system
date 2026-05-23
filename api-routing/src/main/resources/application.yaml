@@ -44,10 +44,30 @@ management:
   endPoint:
     gateway:
       access: read-only
+    health:
+      show-details: always
+
   endpoints:
     web:
       exposure:
         include: "*"
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+  metrics:
+    tags:
+      application: gateway-service
+  
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
 
   info:
     env:

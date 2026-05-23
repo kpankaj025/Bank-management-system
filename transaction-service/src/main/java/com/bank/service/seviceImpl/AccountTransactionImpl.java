@@ -1,5 +1,7 @@
 package com.bank.service.seviceImpl;
 
+import java.util.UUID;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -35,8 +37,11 @@ public class AccountTransactionImpl implements AccountTransactionService {
     @Override
     public AccountTransactionDto createTransaction(AccountTransactionDto accountTransactionDto) {
 
+        AccountTransaction account = modelMapper.map(accountTransactionDto, AccountTransaction.class);
+        account.setId(UUID.randomUUID().toString());
+
         AccountTransaction accTxn = accountTransactionRepo
-                .save(modelMapper.map(accountTransactionDto, AccountTransaction.class));
+                .save(account);
         AccountTransactionDto acctxnDto = modelMapper.map(accTxn, AccountTransactionDto.class);
         AccountDto acc = restTemplate.getForObject(accountUrl + accTxn.getAccountId(), AccountDto.class);
         acctxnDto.setAccountDto(acc);

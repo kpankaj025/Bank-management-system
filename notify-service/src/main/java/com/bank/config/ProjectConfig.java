@@ -6,9 +6,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.messaging.Message;
 
 import com.bank.dto.EmailDto;
+import com.bank.dto.OtpEvent;
 import com.bank.service.EmailService;
 
 @Configuration
@@ -46,5 +48,14 @@ public class ProjectConfig {
             emailService.sendEmail(payload.getTo(), payload.getSubject(), payload.getBody());
             System.out.println("Daily Email sent successfully!");
         };
+    }
+
+    @KafkaListener(topics = "otp-topic", groupId = "otp-group")
+    public void consume(OtpEvent event) {
+
+        String message = "your one time password is: ";
+
+        emailService.sendEmail(event.getEmail(), "one_time_password_for_account_activation", message + event.getOtp());
+
     }
 }

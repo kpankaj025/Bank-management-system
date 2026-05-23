@@ -70,7 +70,7 @@ public class ProjectConfig {
 
         @Bean
         public RedisRateLimiter redisRateLimiter() {
-                return new RedisRateLimiter(17, 1000, 1);
+                return new RedisRateLimiter(20, 40, 1);
         }
 
         @LoadBalanced
