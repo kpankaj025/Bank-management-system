@@ -21,18 +21,22 @@ public class LoanEntity {
     @Id
     private String id;
 
-    private Double loanAmount;
+    private double loanAmount;
 
     @Enumerated(EnumType.STRING)
     private LoanType loanType;
 
-    private Double intrestRate;
+    private double intrestRate;
 
     private int totalInstallment;
 
     private int installmentPaid;
+    private int dueInstallment;
+    private double penaltyRate;
+    private double totalPenalty;
 
-    private Double recoveredAmount;
+    private double recoveredAmount;
+    private double totalAmount;
 
     private String accountNumber;
 

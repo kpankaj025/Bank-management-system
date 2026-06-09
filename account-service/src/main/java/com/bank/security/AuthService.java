@@ -30,6 +30,8 @@ public class AuthService {
         response.setId(acc.getId());
         response.setEmail(acc.getEmail());
         response.setRole(acc.getRole());
+        response.setAccountNumber(acc.getAccountNumber());
+        response.setUserName(acc.getUserName());
 
         return response;
     }

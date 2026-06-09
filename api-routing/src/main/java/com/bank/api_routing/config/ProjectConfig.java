@@ -8,6 +8,7 @@ import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import reactor.core.publisher.Mono;
@@ -36,6 +37,9 @@ public class ProjectConfig {
                                                                 .filters(f -> f.rewritePath(
                                                                                 "/transactions/(?<remaining>.*)",
                                                                                 "/${remaining}")
+                                                                                .circuitBreaker(config -> config
+                                                                                                .setName("transactionServiceCircuitBreaker")
+                                                                                                .setFallbackUri("forward:/fallback/transactions"))
                                                                                 .retry(config -> config
                                                                                                 .setRetries(3)
                                                                                                 .setMethods(HttpMethod.GET)
@@ -56,6 +60,28 @@ public class ProjectConfig {
                                                                 .uri("lb://TRANSACTION-SERVICE")
 
                                 )
+                                .route("loan-service",
+                                                route -> route.path("loan")
+                                                                .filters(f -> f.rewritePath("/loan/(?<remaining>.*)",
+                                                                                "/${remaining}")
+                                                                                .circuitBreaker(config -> config
+                                                                                                .setName("loanServiceCircuitBreaker")
+                                                                                                .setFallbackUri("forward:/fallback/loan"))
+                                                                                .retry(config -> config.setRetries(3)
+                                                                                                .setMethods(HttpMethod.GET,
+                                                                                                                HttpMethod.POST)
+                                                                                                .setStatuses(HttpStatus.SERVICE_UNAVAILABLE)
+                                                                                                .setBackoff(Duration
+                                                                                                                .ofMillis(1000),
+                                                                                                                Duration.ofMillis(
+                                                                                                                                2000),
+                                                                                                                2,
+                                                                                                                true))
+                                                                                .requestRateLimiter(config -> config
+                                                                                                .setRateLimiter(redisRateLimiter())
+                                                                                                .setKeyResolver(keyResolver())))
+                                                                .uri("lb://LOAN-SERVICE"))
+
                                 .build();
         }
 

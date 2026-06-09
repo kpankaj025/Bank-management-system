@@ -5,6 +5,24 @@ public class UserResponse {
     private String id;
     private String email;
     private UserType role;
+    private String accountNumber;
+    private String userName;
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
 
     public String getId() {
         return id;
@@ -30,10 +48,12 @@ public class UserResponse {
         this.role = role;
     }
 
-    public UserResponse(String id, String email, UserType role) {
+    public UserResponse(String id, String email, UserType role, String accountNumber, String userName) {
         this.id = id;
         this.email = email;
         this.role = role;
+        this.accountNumber = accountNumber;
+        this.userName = userName;
     }
 
     public UserResponse() {

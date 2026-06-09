@@ -36,7 +36,9 @@ public class GatewayAuthController {
         return accountClient.login(request)
                 .map(user -> {
                     String token = jwtService.generateToken(user);
-                    return ResponseEntity.ok(Map.of("token", token));
+                    return ResponseEntity.ok(Map.of("token", token, "userName", user.getUserName(), "userId",
+                            user.getId(), "email", user.getEmail(), "accountNumber", user.getAccountNumber(),
+                            "userRole", user.getRole().toString()));
                 });
     }
 
